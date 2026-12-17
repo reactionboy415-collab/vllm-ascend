@@ -47,4 +47,11 @@ RUN git clone -b ${AIS_BENCH_TAG} --depth 1 "${AIS_BENCH_URL}" /vllm-workspace/v
 RUN --mount=type=bind,source=tools/image_versions,target=/run/vllm-image-versions \
     python3 -B /run/vllm-image-versions/collect.py Dockerfile.nightly.a2
 
+# Sanity check to ensure the image is not broken at import level
+RUN python3 -c "import importlib.metadata, triton, vllm, vllm_ascend, torch_npu; \
+    mv = importlib.metadata.version('triton'); \
+    rv = getattr(triton, '__version__', 'unknown'); \
+    assert mv == rv, f'Triton version mismatch: metadata={mv}, runtime={rv}'; \
+    print('Import sanity check passed')"
+
 CMD ["/bin/bash"]
